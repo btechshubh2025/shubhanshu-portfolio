@@ -8,14 +8,20 @@ PROFILE = {
     "first_name": "Shubhanshu",
     "last_name": "Aggarwal",
     "role": "Python Full Stack Developer",
-    "headline": "Full-stack web applications with Django and Flask, backed by MySQL and deployed on AWS.",
-    "seeking": "Looking for an internship or entry-level role in Full-Stack Web Development or Cloud Computing.",
+    "headline": (
+        "B.Tech CSE student building Python web applications with Django, Flask, REST APIs "
+        "and MySQL, with a focus on AWS and cloud fundamentals."
+    ),
+    "seeking": (
+        "Open to internships and entry-level roles in Python full-stack development or "
+        "cloud computing."
+    ),
     "email": "aggarwal.engineer2003@gmail.com",
     "phone": "+91 7300448246",
     "phone_link": "+917300448246",
     "site_description": (
-        "Portfolio of Shubhanshu Aggarwal, a Python full-stack developer working with "
-        "Django, Flask, MySQL and AWS."
+        "Portfolio of Shubhanshu Aggarwal, a B.Tech CSE student focused on Python full-stack "
+        "development and cloud computing."
     ),
 }
 
@@ -29,12 +35,12 @@ LINKS = [
 
 ABOUT = {
     "paragraphs": [
-        "I'm a Computer Science undergraduate at Poornima University, Jaipur, studying B.Tech "
-        "through lateral entry after a Diploma in Computer Science & Engineering "
-        "(CGPA 8.00, First Honours).",
-        "I build full-stack web applications with Django and Flask. My work is backed by "
-        "specialization certifications from the University of Michigan and applied coursework "
-        "in cloud computing (AWS), containerization (Docker) and databases (MySQL, MongoDB).",
+        "I'm a B.Tech Computer Science & Engineering student at Poornima University, Jaipur. "
+        "Before that, I completed a Diploma in Computer Science & Engineering with a CGPA of "
+        "8.00 and First Honours.",
+        "I build web applications with Python, Django, Flask, REST APIs and databases. I'm "
+        "developing my cloud and deployment skills with AWS, Docker and Linux, and looking "
+        "for an internship where I can contribute and learn.",
     ],
     "facts": [
         ("Studying", "B.Tech in Computer Science & Engineering (Lateral Entry), Poornima University, 2025 to 2028"),
@@ -53,7 +59,7 @@ STACK_PATH = [
 
 SKILLS = [
     {"group": "Languages", "items": ["Python", "JavaScript (ES6+)", "SQL"]},
-    {"group": "Frontend", "items": ["HTML5", "CSS3"]},
+    {"group": "Frontend", "items": ["HTML5", "CSS3", "React (Basic)"]},
     {
         "group": "Backend",
         "items": ["Django", "Flask", "Django REST Framework (DRF)", "REST APIs", "MVT Architecture"],
@@ -77,20 +83,6 @@ EDUCATION = [
         "score": "CGPA 8.00 / 10, First Honours",
         "current": False,
     },
-    {
-        "years": "2025",
-        "title": "Senior Secondary (12th, PCM Science)",
-        "school": "Nalanda Bal Vidhya Mandir Sr. Sec. School, Dholpur (BSER)",
-        "score": "50.40%",
-        "current": False,
-    },
-    {
-        "years": "2020",
-        "title": "Secondary (10th)",
-        "school": "Stanford Convent School, New Delhi (CBSE)",
-        "score": "51.17%",
-        "current": False,
-    },
 ]
 
 CERTIFICATIONS = [
@@ -101,28 +93,6 @@ CERTIFICATIONS = [
             {
                 "name": "Python Developer Certification",
                 "detail": "Certification Completed | 24 August 2026",
-            },
-        ],
-    },
-    {
-        "issuer": "HackerRank",
-        "note": "",
-        "items": [
-            {
-                "name": "Python (Basic)",
-                "detail": "Skill Certification | Earned August 23, 2026",
-            },
-            {
-                "name": "JavaScript (Basic)",
-                "detail": "Skill Certification | Earned August 23, 2026",
-            },
-            {
-                "name": "React (Basic)",
-                "detail": "Skill Certification | Earned August 23, 2026",
-            },
-            {
-                "name": "Frontend Developer (React)",
-                "detail": "Role Certification | Earned June 5, 2026",
             },
         ],
     },
@@ -141,12 +111,12 @@ CERTIFICATIONS = [
         ],
     },
     {
-        "issuer": "Cisco Networking Academy",
+        "issuer": "AWS Skill Builder",
         "note": "",
         "items": [
             {
-                "name": "Cisco Networking Academy: Network Technician Career Path",
-                "detail": "5-course program | Earned August 11, 2026",
+                "name": "AWS Cloud Practitioner Essentials",
+                "detail": "Digital Course completed | Earned August 10, 2026",
             },
         ],
     },
@@ -171,16 +141,6 @@ CERTIFICATIONS = [
         ],
     },
     {
-        "issuer": "AWS Skill Builder",
-        "note": "",
-        "items": [
-            {
-                "name": "AWS Cloud Practitioner Essentials",
-                "detail": "Digital Course completed | Earned August 10, 2026",
-            },
-        ],
-    },
-    {
         "issuer": "Microsoft Learn",
         "note": "Azure Fundamentals (AZ-900) Training",
         "items": [
@@ -198,27 +158,15 @@ CERTIFICATIONS = [
                 "name": "Python Developer Path",
                 "detail": "14 course certifications completed | Earned July 15, 2026",
             },
-            {
-                "name": "India Student Skillathon 2026",
-                "detail": "5 certifications completed | Earned July 14, 2026",
-            },
         ],
     },
     {
-        "issuer": "Google Cloud",
-        "note": "Certificates & Skill Badges",
+        "issuer": "HackerRank",
+        "note": "",
         "items": [
             {
-                "name": "Google Cloud Career Launchpad – Data Analytics Track",
-                "detail": "Certification Completion | Issued January 16, 2026 | Never expires",
-            },
-            {
-                "name": "Prompt Design in Vertex AI",
-                "detail": "Skill Badge | Issued January 12, 2026 | Never expires",
-            },
-            {
-                "name": "Google Cloud Cybersecurity Certificate",
-                "detail": "Skill Badge | Issued January 11, 2026 | Never expires",
+                "name": "Frontend Developer (React)",
+                "detail": "Role Certification | Earned June 5, 2026",
             },
         ],
     },

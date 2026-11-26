@@ -109,11 +109,25 @@ def init_db_command():
 @app.get("/")
 def index():
     resume_file = BASE_DIR / "static" / "resume.pdf"
+    resume_url = url_for("static", filename="resume.pdf") if resume_file.exists() else None
+    portfolio_data = {
+        "profile": content.PROFILE,
+        "links": content.LINKS,
+        "about": content.ABOUT,
+        "stackPath": content.STACK_PATH,
+        "skills": content.SKILLS,
+        "education": content.EDUCATION,
+        "certifications": content.CERTIFICATIONS,
+        "experience": content.EXPERIENCE,
+        "projects": content.PROJECTS,
+        "resumeUrl": resume_url,
+        "year": datetime.now().year,
+    }
     return render_template(
         "index.html",
         c=content,
-        year=datetime.now().year,
-        resume_url=url_for("static", filename="resume.pdf") if resume_file.exists() else None,
+        portfolio_data=portfolio_data,
+        resume_url=resume_url,
     )
 
 

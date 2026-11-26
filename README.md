@@ -1,7 +1,14 @@
 # Shubhanshu Aggarwal: portfolio website
 
-An animated portfolio built with **HTML, CSS, JavaScript, Flask and MySQL**, ready to deploy on **AWS EC2**.
+An animated portfolio built with **React, Tailwind CSS, GSAP, Framer Motion, Flask and MySQL**, ready to deploy on **AWS EC2**.
 Visitors can send you a message from the contact form. It is saved in MySQL.
+The obsidian opening is drawn by a cursor in a liquid-chrome, glacier and restrained acid-lime
+palette. A pointer-controlled phase field bends the ambient light; portfolio text is written and
+erased with scroll position, so scrolling back restores the earlier content. The custom Signal
+Bloom animation has a still fallback for reduced-motion preferences.
+
+The source ZIP intentionally omits `content.py` to preserve the existing portfolio data. Add your own
+`content.py` before running the extracted project.
 
 ```
 portfolio/
@@ -9,7 +16,10 @@ portfolio/
 ├── content.py          ALL the text on the site. Edit this to change anything.
 ├── schema.sql          MySQL table (the app also creates it by itself)
 ├── templates/          index.html, 404.html, admin_messages.html
-├── static/             css, js, fonts, favicon (fonts are self-hosted)
+├── frontend/src/       React portfolio, scroll-writing components and styles
+├── static/             built app, legacy assets, fonts, favicon (fonts are self-hosted)
+├── package.json        React, Tailwind, GSAP and Framer Motion build
+├── vite.config.js      Vite output configuration for Flask static assets
 ├── deploy/             systemd service + nginx config for EC2
 ├── requirements.txt
 └── .env.example        copy to .env and fill in
@@ -30,37 +40,32 @@ source venv/bin/activate
 
 pip install -r requirements.txt
 python.exe -m pip install --upgrade pip
+npm install
+npm run build
 python app.py
 ```
 
 Open http://127.0.0.1:5000. With no `DATABASE_URL` set, contact messages are saved in a local
 SQLite file (`instance/portfolio.db`), so everything works before you set up MySQL.
 
+## Rebuild the portfolio app
+
+The browser loads the app and animation libraries from the generated same-origin static bundle; no
+third-party CDN is used. Rebuild after changing files under `frontend/src/`:
+
+```bash
+npm run build
+```
+
 ## 2. Change the content
 
 Open `content.py`. Your name, links, skills, education, certifications and experience are all there
 as plain lists. Save the file and refresh the page.
 
-### Adding your projects later
+### Projects
 
-The Projects section is hidden until you add a project. In `content.py`, fill the `PROJECTS` list:
-
-```python
-PROJECTS = [
-    {
-        "title": "Smart Complaint Management Platform",
-        "status": "In progress",                      # or "Completed", or "" to hide
-        "stack": ["Flask", "MySQL"],
-        "points": [
-            "What the project does.",
-            "What you built in it.",
-        ],
-        "links": [{"label": "GitHub", "url": "https://github.com/your-name/your-repo"}],  # optional
-    },
-]
-```
-
-The "Projects" link in the menu appears by itself.
+The current portfolio intentionally has no Projects section. The existing project data is left
+unchanged and no project details are invented.
 
 ### Adding a resume download button
 

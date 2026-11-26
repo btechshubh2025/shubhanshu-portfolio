@@ -11,6 +11,11 @@
     return Array.prototype.slice.call((scope || document).querySelectorAll(selector));
   }
 
+  if (!root.classList.contains("motion-ready")) {
+    var intro = $("#site-intro");
+    if (intro) intro.hidden = true;
+  }
+
   /* ---------- Stagger indexes (read by the CSS as --i) ---------- */
   $$(".hero__line").forEach(function (line) {
     $$(".ch", line).forEach(function (ch, i) {
@@ -67,17 +72,18 @@
 
   /* ---------- Theme toggle ---------- */
   var themeButton = $("#theme-toggle");
+  var themeColor = $('meta[name="theme-color"]');
   function currentTheme() {
     var set = root.getAttribute("data-theme");
-    if (set) return set;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return set || "light";
   }
   if (themeButton) {
     themeButton.addEventListener("click", function () {
       var next = currentTheme() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
+      if (themeColor) themeColor.setAttribute("content", next === "dark" ? "#090A0D" : "#F7F6F0");
       try {
-        localStorage.setItem("theme", next);
+        localStorage.setItem("portfolio-theme-v3", next);
       } catch (e) {
         /* not saved, still applied for this visit */
       }

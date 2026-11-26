@@ -13,6 +13,7 @@ env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+node_modules/
 
 # Local database and instance files
 instance/
