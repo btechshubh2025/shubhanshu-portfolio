@@ -16,6 +16,7 @@ import {
 } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import TerminalExperience from "./TerminalExperience.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -184,7 +185,7 @@ function AmbientField({ reducedMotion }) {
 function OpeningScene({ data, reducedMotion, onProgress }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
-  const framePathRef = useRef(null);
+  const workstationRef = useRef(null);
   const penRef = useRef(null);
   const hintRef = useRef(null);
   const subtitleRef = useRef(null);
@@ -192,12 +193,20 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
   const titleRefs = useRef([]);
   const subtitleRefs = useRef([]);
   const roleRefs = useRef([]);
+  const summaryRefs = useRef([]);
+  const keyboardKeyRefs = useRef({});
+  const keyboardHandRef = useRef(null);
+  const mouseHandRef = useRef(null);
   const flagsRef = useRef({ started: false, navigation: false });
   const firstName = (data.profile.first_name || "").toUpperCase();
   const lastName = (data.profile.last_name || "").toUpperCase();
   const nameLetters = [...Array.from(firstName), ...Array.from(lastName)];
   const subtitle = Array.from("Developer Portfolio");
   const role = Array.from(data.profile.role || "");
+  const summaryText = data.profile.headline || "";
+  const summaryParts = summaryText.match(/\S+|\s+/g) || [];
+  const keyboardRows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  let summaryIndex = 0;
 
   useLayoutEffect(() => {
     if (reducedMotion) {
@@ -207,36 +216,22 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
 
     const section = sectionRef.current;
     const stage = stageRef.current;
-    const framePath = framePathRef.current;
     const pen = penRef.current;
     const titleLetters = titleRefs.current.filter(Boolean);
     const subtitleLetters = subtitleRefs.current.filter(Boolean);
     const roleLetters = roleRefs.current.filter(Boolean);
-    if (!section || !stage || !framePath || !pen) return undefined;
+    const summaryLetters = summaryRefs.current.filter(Boolean);
+    if (!section || !stage || !pen) return undefined;
 
     const context = gsap.context(() => {
-      const pathLength = framePath.getTotalLength();
-      const frameMotion = { progress: 0 };
-      gsap.set(framePath, {
-        strokeDasharray: pathLength,
-        strokeDashoffset: pathLength,
-      });
-      gsap.set([...titleLetters, ...subtitleLetters, ...roleLetters], {
+      gsap.set([...titleLetters, ...subtitleLetters, ...roleLetters, ...summaryLetters], {
         autoAlpha: 0,
         y: 12,
         filter: "blur(7px)",
       });
       gsap.set(pen, { autoAlpha: 0, x: 0, y: 0 });
       gsap.set(hintRef.current, { autoAlpha: 0, y: 8 });
-
-      function pointInStage(x, y) {
-        const svgRect = framePath.ownerSVGElement.getBoundingClientRect();
-        const stageRect = stage.getBoundingClientRect();
-        return {
-          x: svgRect.left - stageRect.left + (x / 1000) * svgRect.width,
-          y: svgRect.top - stageRect.top + (y / 360) * svgRect.height,
-        };
-      }
+      gsap.set(workstationRef.current, { autoAlpha: 0, y: 12 });
 
       function pointAtElement(element) {
         const rect = element.getBoundingClientRect();
@@ -270,31 +265,50 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
         },
       });
 
-      timeline.to(".opening-atmosphere", { autoAlpha: 1, duration: 0.08 }, 0.01);
-      timeline.to(pen, { autoAlpha: 1, duration: 0.02 }, 0.03);
-      timeline.to(
-        framePath,
-        { strokeDashoffset: 0, duration: 0.72, ease: "none" },
-        0.08
-      );
-      timeline.to(
-        frameMotion,
-        {
-          progress: 1,
-          duration: 0.72,
-          ease: "none",
-          onUpdate: () => {
-            const point = framePath.getPointAtLength(frameMotion.progress * pathLength);
-            const mapped = pointInStage(point.x, point.y);
-            gsap.set(pen, { x: mapped.x, y: mapped.y });
-          },
-        },
-        0.08
-      );
+      function pressKey(character, at, interval) {
+        const keyName = character === " "
+          ? "SPACE"
+          : /^[a-z]$/i.test(character)
+            ? character.toUpperCase()
+            : character === "," || character === "."
+              ? character
+              : "ENTER";
+        const key = keyboardKeyRefs.current[keyName];
+        if (!key) return;
 
-      const titleStart = 0.92;
+        const pressDuration = Math.max(0.004, Math.min(0.025, interval * 0.55));
+        timeline.to(key, {
+          y: 2,
+          filter: "brightness(1.8)",
+          duration: pressDuration * 0.45,
+          ease: "power1.in",
+        }, at);
+        timeline.to(key, {
+          y: 0,
+          filter: "brightness(1)",
+          duration: pressDuration * 0.55,
+          ease: "power1.out",
+        }, at + pressDuration * 0.45);
+        timeline.to(keyboardHandRef.current, {
+          y: -2,
+          duration: pressDuration * 0.45,
+          ease: "power1.in",
+        }, at);
+        timeline.to(keyboardHandRef.current, {
+          y: 0,
+          duration: pressDuration * 0.55,
+          ease: "power1.out",
+        }, at + pressDuration * 0.45);
+      }
+
+      timeline.to(".opening-atmosphere", { autoAlpha: 1, duration: 0.08 }, 0.01);
+      timeline.to(workstationRef.current, { autoAlpha: 1, y: 0, duration: 0.12 }, 0.04);
+      timeline.to(pen, { autoAlpha: 1, duration: 0.02 }, 0.03);
+
+      const titleStart = 0.16;
       titleLetters.forEach((letter, index) => {
         const at = titleStart + index * 0.06;
+        pressKey(letter.textContent, at, 0.06);
         timeline.to(
           pen,
           {
@@ -315,6 +329,7 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
       const subtitleStart = titleStart + titleLetters.length * 0.06 + 0.18;
       subtitleLetters.forEach((letter, index) => {
         const at = subtitleStart + index * 0.038;
+        pressKey(letter.textContent, at, 0.038);
         timeline.to(
           pen,
           {
@@ -335,6 +350,7 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
       const roleStart = subtitleStart + subtitleLetters.length * 0.038 + 0.16;
       roleLetters.forEach((letter, index) => {
         const at = roleStart + index * 0.028;
+        pressKey(letter.textContent, at, 0.028);
         timeline.to(
           pen,
           {
@@ -353,13 +369,46 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
       });
 
       const endOfWriting = roleStart + roleLetters.length * 0.028;
-      timeline.to(hintRef.current, { autoAlpha: 1, y: 0, duration: 0.12 }, endOfWriting);
-      timeline.to(pen, { autoAlpha: 0, duration: 0.1 }, endOfWriting + 0.24);
+      const summaryStart = endOfWriting + 0.12;
+      summaryLetters.forEach((letter, index) => {
+        const at = summaryStart + index * 0.006;
+        pressKey(letter.textContent, at, 0.006);
+        timeline.to(
+          pen,
+          {
+            x: () => pointAtElement(letter).x,
+            y: () => pointAtElement(letter).y,
+            duration: 0.006,
+            ease: "none",
+          },
+          at
+        );
+        timeline.to(
+          letter,
+          { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.006 },
+          at
+        );
+      });
+      const summaryEnd = summaryStart + summaryLetters.length * 0.006;
+      timeline.to(hintRef.current, { autoAlpha: 1, y: 0, duration: 0.12 }, summaryEnd);
+      timeline.to(mouseHandRef.current, {
+        x: 8,
+        y: 2,
+        duration: 0.18,
+        ease: "power1.inOut",
+      }, summaryEnd + 0.04);
+      timeline.to(mouseHandRef.current, {
+        x: 0,
+        y: 0,
+        duration: 0.18,
+        ease: "power1.inOut",
+      }, summaryEnd + 0.22);
+      timeline.to(pen, { autoAlpha: 0, duration: 0.1 }, summaryEnd + 0.38);
     }, section);
 
     ScrollTrigger.refresh();
     return () => context.revert();
-  }, [data.profile.role, onProgress, reducedMotion]);
+  }, [data.profile.headline, data.profile.role, onProgress, reducedMotion]);
 
   return (
     <section className="opening-section" ref={sectionRef} aria-label="Portfolio opening">
@@ -369,93 +418,184 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
           <span className="opening-orbit opening-orbit--one" />
           <span className="opening-orbit opening-orbit--two" />
         </div>
-        <div className="opening-center">
-          <div className="opening-frame">
-            <svg
-              className="opening-outline"
-              viewBox="0 0 1000 360"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="frame-material" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="var(--glacier)" />
-                  <stop offset="46%" stopColor="var(--accent)" />
-                  <stop offset="72%" stopColor="var(--ultramarine)" />
-                  <stop offset="100%" stopColor="var(--chrome)" />
-                </linearGradient>
-              </defs>
-              <path
-                ref={framePathRef}
-                d="M 28 20 H 840 L 972 74 V 286 L 922 340 H 78 L 28 286 Z"
-                pathLength="100"
-              />
-            </svg>
-            <h1 className="opening-name" aria-label={data.profile.name}>
-              <span className="sr-only">{data.profile.name}</span>
-              <span className="opening-name__line" aria-hidden="true">
-                {Array.from(firstName).map((letter, index) => (
-                  <span
-                    className="opening-letter"
-                    key={`first-${index}`}
-                    ref={(element) => {
-                      titleRefs.current[index] = element;
-                    }}
-                  >
-                    {letter}
+        <div className="workstation" ref={workstationRef}>
+          <header className="workstation__chrome">
+            <p className="workstation__path">
+              <span>~/portfolio</span> / <strong>index.tsx</strong>
+            </p>
+            <span className="workstation__live">LIVE / 2026</span>
+          </header>
+          <div className="workstation__workspace">
+            <aside className="workstation__rail" aria-hidden="true">
+              <span>01</span>
+              <span>⌘</span>
+              <span>{"{ }"}</span>
+              <span>↗</span>
+            </aside>
+            <div className="workstation__canvas">
+              <div className="workstation__copy">
+                <div className="workstation__label">
+                  <span>DEVELOPER.PORTFOLIO</span>
+                  <span>PERSONAL / 2026</span>
+                </div>
+                <div className="opening-frame">
+                  <h1 className="opening-name" aria-label={data.profile.name}>
+                    <span className="sr-only">{data.profile.name}</span>
+                    <span className="opening-name__line" aria-hidden="true">
+                      {Array.from(firstName).map((letter, index) => (
+                        <span
+                          className="opening-letter"
+                          key={`first-${index}`}
+                          ref={(element) => {
+                            titleRefs.current[index] = element;
+                          }}
+                        >
+                          {letter}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="opening-name__line opening-name__line--accent" aria-hidden="true">
+                      {Array.from(lastName).map((letter, index) => (
+                        <span
+                          className="opening-letter"
+                          key={`last-${index}`}
+                          ref={(element) => {
+                            titleRefs.current[firstName.length + index] = element;
+                          }}
+                        >
+                          {letter}
+                        </span>
+                      ))}
+                    </span>
+                  </h1>
+                </div>
+                <p className="opening-subtitle" ref={subtitleRef} aria-label="Developer Portfolio">
+                  <span className="sr-only">Developer Portfolio</span>
+                  <span aria-hidden="true">
+                    {subtitle.map((letter, index) => (
+                      <span
+                        className="opening-letter"
+                        key={`subtitle-${index}`}
+                        ref={(element) => {
+                          subtitleRefs.current[index] = element;
+                        }}
+                      >
+                        {letter}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-              <span className="opening-name__line opening-name__line--accent" aria-hidden="true">
-                {Array.from(lastName).map((letter, index) => (
-                  <span
-                    className="opening-letter"
-                    key={`last-${index}`}
-                    ref={(element) => {
-                      titleRefs.current[firstName.length + index] = element;
-                    }}
-                  >
-                    {letter}
+                </p>
+                <p className="opening-role" ref={roleRef} aria-label={data.profile.role}>
+                  <span className="sr-only">{data.profile.role}</span>
+                  <span aria-hidden="true">
+                    {role.map((letter, index) => (
+                      <span
+                        className="opening-letter"
+                        key={`role-${index}`}
+                        ref={(element) => {
+                          roleRefs.current[index] = element;
+                        }}
+                      >
+                        {letter}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-            </h1>
+                </p>
+                <p className="workstation__summary" aria-label={data.profile.headline}>
+                  <span className="sr-only">{data.profile.headline}</span>
+                  <span aria-hidden="true">
+                    {summaryParts.map((part, partIndex) => (
+                      <span
+                        className={`opening-word${/^\s+$/.test(part) ? " opening-word--space" : ""}`}
+                        key={`summary-part-${partIndex}`}
+                      >
+                        {Array.from(part).map((letter) => {
+                          const index = summaryIndex++;
+                          return (
+                            <span
+                              className="opening-letter"
+                              key={`summary-${index}`}
+                              ref={(element) => {
+                                summaryRefs.current[index] = element;
+                              }}
+                            >
+                              {letter}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    ))}
+                  </span>
+                </p>
+                <p className="opening-hint" ref={hintRef} aria-hidden="true">
+                  SCROLL TO WRITE <span>↓</span>
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="opening-subtitle" ref={subtitleRef} aria-label="Developer Portfolio">
-            <span className="sr-only">Developer Portfolio</span>
-            <span aria-hidden="true">
-              {subtitle.map((letter, index) => (
-                <span
-                  className="opening-letter"
-                  key={`subtitle-${index}`}
-                  ref={(element) => {
-                    subtitleRefs.current[index] = element;
-                  }}
-                >
-                  {letter}
-                </span>
-              ))}
-            </span>
-          </p>
-          <p className="opening-role" ref={roleRef} aria-label={data.profile.role}>
-            <span className="sr-only">{data.profile.role}</span>
-            <span aria-hidden="true">
-              {role.map((letter, index) => (
-                <span
-                  className="opening-letter"
-                  key={`role-${index}`}
-                  ref={(element) => {
-                    roleRefs.current[index] = element;
-                  }}
-                >
-                  {letter}
-                </span>
-              ))}
-            </span>
-          </p>
-          <p className="opening-hint" ref={hintRef} aria-hidden="true">
-            SCROLL TO CONTINUE <span>↓</span>
-          </p>
+          <div className="workstation__peripherals" aria-hidden="true">
+            <div className="keyboard">
+              <span className="keyboard__label">INPUT STREAM / AUTO-TYPING</span>
+              <div className="keyboard__rows">
+                {keyboardRows.map((row, rowIndex) => (
+                  <div className="keyboard__row" key={`keyboard-row-${rowIndex}`}>
+                    {Array.from(row).map((key) => (
+                      <span
+                        className="keyboard__key"
+                        data-key={key}
+                        key={key}
+                        ref={(element) => {
+                          keyboardKeyRefs.current[key] = element;
+                        }}
+                      >
+                        {key}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+                <div className="keyboard__row keyboard__row--bottom">
+                  <span className="keyboard__key keyboard__key--wide" data-key="SHIFT">SHIFT</span>
+                  <span
+                    className="keyboard__key keyboard__key--space"
+                    data-key="SPACE"
+                    ref={(element) => {
+                      keyboardKeyRefs.current.SPACE = element;
+                    }}
+                  />
+                  <span
+                    className="keyboard__key keyboard__key--wide"
+                    data-key="ENTER"
+                    ref={(element) => {
+                      keyboardKeyRefs.current.ENTER = element;
+                    }}
+                  >
+                    ENTER
+                  </span>
+                  <span className="keyboard__key keyboard__key--symbol" data-key=",">,</span>
+                  <span className="keyboard__key keyboard__key--symbol" data-key=".">.</span>
+                </div>
+              </div>
+            </div>
+            <div className="mouse-device">
+              <span className="mouse-device__wheel" />
+              <span className="mouse-device__signal" />
+            </div>
+            <svg className="peripherals-hands" viewBox="0 0 600 120" preserveAspectRatio="none">
+              <g ref={keyboardHandRef} className="peripherals-hands__keyboard">
+                <path d="M44 120 52 101 68 84 78 63 79 42q1-9 8-8 6 1 5 10l-1 19 7-39q2-9 9-7 7 1 5 11l-5 38 11-43q3-9 10-6 7 2 4 12l-9 40 14-34q4-8 10-5 7 3 3 12l-12 37 15-22q6-7 11-2 5 5 0 12l-17 26 24 16 6 18Z" />
+                <path d="m88 63 13 4m-3-7 14 5m-2-9 13 5m-2-8 12 5M72 86q27 10 54 3" />
+              </g>
+              <g ref={mouseHandRef} className="peripherals-hands__mouse">
+                <path d="m361 120 7-18 17-17 10-22 1-19q1-8 7-8 7 0 6 9l-1 14 8-32q2-8 9-6 7 1 5 10l-7 32 12-29q4-8 10-4 6 3 2 11l-11 30 16-21q5-6 10-2 5 4 0 11l-17 24 16 15 9 22Z" />
+                <path d="m394 82q23 10 44 2m-30-13 12 5m-4-10 13 5m-4-10 12 5" />
+              </g>
+            </svg>
+          </div>
+          <footer className="workstation__status">
+            <span><i /> SYSTEM ONLINE</span>
+            <span>PYTHON · FULL STACK · CLOUD</span>
+            <span>SCROLL TO EXPLORE <b>↓</b></span>
+          </footer>
         </div>
         <div className="hero-pen" ref={penRef} aria-hidden="true">
           <span className="hero-pen__trail" />
@@ -464,15 +604,15 @@ function OpeningScene({ data, reducedMotion, onProgress }) {
           <span className="hero-pen__spark hero-pen__spark--two" />
         </div>
         <div className="opening-index" aria-hidden="true">
-          <span>SA / 01</span>
-          <span>CREATIVE SYSTEMS</span>
+          <span>SCROLL / 01</span>
+          <span>PORTFOLIO.TSX</span>
         </div>
       </div>
     </section>
   );
 }
 
-function Navigation({ data, visible, onThemeToggle }) {
+function Navigation({ data, visible }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
@@ -513,14 +653,6 @@ function Navigation({ data, visible, onThemeToggle }) {
           ))}
         </nav>
         <div className="site-nav__actions">
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={onThemeToggle}
-            aria-label="Switch color theme"
-          >
-            <span aria-hidden="true">◐</span>
-          </button>
           <button
             className="menu-toggle"
             type="button"
@@ -707,7 +839,7 @@ function SignalBloom({ reducedMotion }) {
           />
           <img
             src="/static/img/signal-bloom.gif?v=signal-bloom-3"
-            alt="A coral cursor tracing an orbital bloom around an SA monogram."
+            alt="A luminous cursor tracing an orbital bloom around an SA monogram."
             loading="lazy"
             decoding="async"
           />
@@ -1104,95 +1236,13 @@ function Footer({ data }) {
 }
 
 export default function App({ data, onReady }) {
-  const reducedMotion = useReducedMotion() === true;
-  const { scrollYProgress } = useScroll();
-  const phaseAngle = useTransform(
-    scrollYProgress,
-    [0, 0.24, 0.52, 0.78, 1],
-    ["0deg", "7deg", "19deg", "29deg", "36deg"]
-  );
-  const phaseOffset = useTransform(
-    scrollYProgress,
-    [0, 0.24, 0.52, 0.78, 1],
-    ["0%", "18%", "56%", "84%", "100%"]
-  );
-  const [experienceStarted, setExperienceStarted] = useState(reducedMotion);
-  const [navigationVisible, setNavigationVisible] = useState(reducedMotion);
-  const onProgress = useCallback((started, navigation) => {
-    setExperienceStarted((current) => current === started ? current : started);
-    setNavigationVisible((current) => current === navigation ? current : navigation);
-  }, []);
-  const themeToggle = useCallback(() => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    root.dataset.theme = next;
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute("content", next === "dark" ? "#080A0B" : "#EEEEE7");
-    try {
-      localStorage.setItem("portfolio-theme-v4", next);
-    } catch (error) {
-      console.warn("Theme preference could not be saved.", error);
-    }
-  }, []);
-
   useEffect(() => {
     onReady();
   }, [onReady]);
 
   return (
-    <motion.div
-      className="portfolio-app"
-      style={{
-        "--phase-angle": reducedMotion ? "0deg" : phaseAngle,
-        "--phase-offset": reducedMotion ? "0%" : phaseOffset,
-      }}
-    >
-      <AmbientField reducedMotion={reducedMotion} />
-      <OpeningScene
-        data={data}
-        reducedMotion={reducedMotion}
-        onProgress={onProgress}
-      />
-      <Navigation
-        data={data}
-        visible={navigationVisible}
-        onThemeToggle={themeToggle}
-      />
-      <main className="story-main">
-        <AboutSection data={data} reducedMotion={reducedMotion} />
-        <SkillsSection skills={data.skills} reducedMotion={reducedMotion} />
-        <JourneySection
-          experience={data.experience}
-          education={data.education}
-          reducedMotion={reducedMotion}
-        />
-        <CertificationsSection
-          certifications={data.certifications}
-          reducedMotion={reducedMotion}
-        />
-        <Section id="stack" number="05" title="STACK" eyebrow="FROM THE BROWSER TO THE CLOUD">
-          <div className="stack-path">
-            {data.stackPath.map((stop, index) => (
-              <motion.article
-                className="stack-stop"
-                key={stop.layer}
-                initial={reducedMotion ? false : { opacity: 0, x: 14, rotateY: 12 }}
-                whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
-                viewport={{ once: false, amount: 0.45 }}
-                transition={{ duration: 0.52, delay: index * 0.1 }}
-                style={{ transformPerspective: 640 }}
-              >
-                <span className="stack-stop__number">0{index + 1}</span>
-                <ScrollWrite as="h3" text={stop.layer} className="stack-stop__title" writer="LAYER" />
-                <ScrollWrite as="p" text={stop.tools} className="stack-stop__tools" writer="TOOLS" />
-              </motion.article>
-            ))}
-          </div>
-        </Section>
-        <ContactSection data={data} />
-      </main>
-      <Footer data={data} />
-      <PointerCursor enabled={experienceStarted && navigationVisible && !reducedMotion} />
-    </motion.div>
+    <div className="portfolio-app">
+      <TerminalExperience data={data} />
+    </div>
   );
 }

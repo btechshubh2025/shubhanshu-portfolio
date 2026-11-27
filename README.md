@@ -2,10 +2,10 @@
 
 An animated portfolio built with **React, Tailwind CSS, GSAP, Framer Motion, Flask and MySQL**, ready to deploy on **AWS EC2**.
 Visitors can send you a message from the contact form. It is saved in MySQL.
-The obsidian opening is drawn by a cursor in a liquid-chrome, glacier and restrained acid-lime
-palette. A pointer-controlled phase field bends the ambient light; portfolio text is written and
-erased with scroll position, so scrolling back restores the earlier content. The custom Signal
-Bloom animation has a still fallback for reduced-motion preferences.
+The black-and-white site uses Shubhanshu's portrait as a full-page backdrop beneath a borderless,
+interactive terminal. It types portfolio details automatically, then accepts commands such as
+`help`, `skills`, `experience`, `github` and `contact`. Two illustrated hands animate at the
+keyboard and mouse. Motion effects respect reduced-motion preferences.
 
 The source ZIP intentionally omits `content.py` to preserve the existing portfolio data. Add your own
 `content.py` before running the extracted project.
